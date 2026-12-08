@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CampusTrack - Verified Login</title>
+  <style>
+    * { box-sizing: border-box; font-family: 'Segoe UI', Arial, sans-serif; }
+    body { background: #0f172a; color: #fff; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
+    .card { background: #1e293b; padding: 28px; border-radius: 16px; width: 90%; max-width: 390px; box-shadow: 0 10px 25px rgba(0,0,0,0.4); text-align: center; }
+    h2 { margin: 0 0 6px; color: #38bdf8; }
+    p { margin: 0 0 20px; font-size: 13px; color: #94a3b8; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 18px; }
+    .tab { flex: 1; padding: 10px; border: none; border-radius: 8px; background: #334155; color: #cbd5e1; font-weight: 600; cursor: pointer; }
+    .tab.active { background: #0284c7; color: #fff; }
+    input { width: 100%; padding: 12px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #fff; font-size: 15px; margin-bottom: 14px; text-transform: uppercase; }
+    .login-btn { width: 100%; padding: 12px; border: none; border-radius: 8px; background: #22c55e; color: #052e16; font-weight: bold; font-size: 15px; cursor: pointer; }
+    .login-btn:hover { background: #16a34a; }
+    #errorMsg { margin-top: 12px; font-size: 13px; color: #f87171; font-weight: 600; min-height: 18px; }
+    .hint { margin-top: 14px; font-size: 12px; color: #94a3b8; text-align: left; background: #0f172a; padding: 10px 12px; border-radius: 8px; line-height: 1.6; }
+    .admin-link { display: inline-block; margin-top: 14px; font-size: 12px; color: #f59e0b; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>🚌 CampusTrack Login</h2>
+    <p>Verified College ID & Driving Licence Access</p>
+
+    <div class="tabs">
+      <button id="studentTab" class="tab active" onclick="setRole('student')">🎓 Student ID</button>
+      <button id="driverTab" class="tab" onclick="setRole('driver')">🪪 Driver Licence</button>
+    </div>
+
+    <input id="idInput" type="text" placeholder="Enter College ID (e.g. 0827CS261001)" />
+    <button class="login-btn" onclick="handleLogin()">Verify & Login</button>
+    <div id="errorMsg"></div>
+
+    <div class="hint" id="demoHint">
+      <b>Demo Student ID:</b> 0827CS261001
+    </div>
+    <a class="admin-link" href="/admin.html">🔒 Transport Admin Panel</a>
+  </div>
+
+  <script>
+    let currentRole = 'student';
+
+    function setRole(role) {
+      currentRole = role;
+      document.getElementById('studentTab').classList.toggle('active', role === 'student');
+      document.getElementById('driverTab').classList.toggle('active', role === 'driver');
+      document.getElementById('errorMsg').innerText = '';
+      document.getElementById('idInput').value = '';
+
+      if (role === 'student') {
+        document.getElementById('idInput').placeholder = 'Enter College ID (e.g. 0827CS261001)';
+        document.getElementById('demoHint').innerHTML = '<b>Demo Student ID:</b> 0827CS261001';
+      } else {
+        document.getElementById('idInput').placeholder = 'Enter Driving Licence (e.g. MP0920180014021)';
+        document.getElementById('demoHint').innerHTML = '<b>Demo Driver DL:</b> MP0920180014021';
+      }
+    }
+
+    async function handleLogin() {
+      const idNumber = document.getElementById('idInput').value.trim();
+      const errBox = document.getElementById('errorMsg');
+      errBox.style.color = '#38bdf8';
+      errBox.innerText = 'Verifying...';
+
+      try {
+        const res = await fetch('/api/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ role: currentRole, idNumber })
+        });
+        const data = await res.json();
+
+        if (data.success) {
+          sessionStorage.setItem('campusUser', JSON.stringify(data.user));
+          sessionStorage.setItem('campusRole', data.role);
+          window.location.href = data.redirect;
+        } else {
+          errBox.style.color = '#f87171';
+          errBox.innerText = data.message;
+        }
+      } catch (e) {
+        errBox.style.color = '#f87171';
+        errBox.innerText = '❌ Server connection error!';
+      }
+    }
+  </script>
+</body>
+</html>

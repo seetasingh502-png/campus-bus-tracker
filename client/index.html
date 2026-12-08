@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CampusTrack - Student Live Map</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Arial, sans-serif; }
+    body { display: flex; flex-direction: column; height: 100vh; background: #f8fafc; color: #1e293b; overflow: hidden; }
+
+    #topBar {
+      position: fixed; top: 12px; left: 12px; right: 12px; z-index: 1000;
+      display: flex; justify-content: space-between; align-items: center; gap: 6px; pointer-events: none;
+    }
+    .pill-select {
+      pointer-events: auto; background: #fff; border: 1px solid #cbd5e1;
+      padding: 8px 12px; border-radius: 24px; font-weight: 600; font-size: 13px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.15); cursor: pointer;
+    }
+    .right-btns { display: flex; gap: 6px; pointer-events: auto; }
+    .rescue-btn {
+      background: #ef4444; color: #fff; border: none; padding: 8px 12px;
+      border-radius: 24px; font-weight: bold; font-size: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.2); cursor: pointer;
+    }
+    .logout-btn {
+      background: #0f172a; color: #fff; border: none; padding: 8px 12px;
+      border-radius: 24px; font-weight: bold; font-size: 12px; cursor: pointer;
+    }
+
+    #alertBanner {
+      display: none; background: #f59e0b; color: #111; padding: 8px 16px;
+      font-weight: bold; font-size: 13px; text-align: center; z-index: 1001;
+    }
+
+    #map { height: 50vh; width: 100%; }
+
+    #bottomSheet {
+      height: 50vh; background: #fff; border-top-left-radius: 18px; border-top-right-radius: 18px;
+      box-shadow: 0 -4px 16px rgba(0,0,0,0.12); display: flex; flex-direction: column;
+      z-index: 999; margin-top: -12px; overflow: hidden;
+    }
+    .sheet-header {
+      padding: 10px 20px; border-bottom: 1px solid #e2e8f0;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .route-title { font-size: 17px; font-weight: 700; color: #0f172a; }
+    .route-sub { font-size: 12px; color: #64748b; margin-top: 2px; }
+    .reg-badge {
+      background: #f1f5f9; border: 1px solid #cbd5e1; padding: 4px 10px;
+      border-radius: 6px; font-size: 12px; font-weight: 700; color: #334155;
+    }
+
+    .crowd-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 8px 20px; background: #f8fafc; border-bottom: 1px solid #e2e8f0; flex-wrap: wrap;
+    }
+    .crowd-label { font-size: 12px; font-weight: 700; color: #475569; }
+    .crowd-btns { display: flex; gap: 6px; }
+    .crowd-btn {
+      border: 1px solid #cbd5e1; background: #fff; padding: 5px 10px;
+      border-radius: 16px; font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+
+    #rescueBox {
+      display: none; background: #fef2f2; border-bottom: 1px solid #fecaca;
+      padding: 10px 20px; font-size: 13px; color: #991b1b;
+    }
+
+    #timeline { flex: 1; overflow-y: auto; padding: 14px 24px; }
+    .stop-row { display: flex; align-items: flex-start; position: relative; padding-bottom: 22px; }
+    .stop-row:last-child { padding-bottom: 8px; }
+    .stop-row::before {
+      content: ''; position: absolute; left: 9px; top: 14px; bottom: -4px; width: 3px; background: #1e293b;
+    }
+    .stop-row:last-child::before { display: none; }
+    .stop-dot {
+      width: 20px; height: 20px; border-radius: 50%; background: #fff;
+      border: 3px solid #1e293b; z-index: 2; flex-shrink: 0; margin-right: 16px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .stop-dot.nearest { background: #1e293b; }
+    .stop-dot.bus-here {
+      width: 28px; height: 28px; margin-left: -4px; margin-right: 12px;
+      background: #0284c7; border: 2px solid #fff; font-size: 14px; color: #fff;
+    }
+    .stop-info { flex: 1; }
+    .nearest-tag {
+      display: inline-block; background: #dcfce7; color: #166534;
+      font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 4px; margin-bottom: 4px;
+    }
+    .stop-name { font-size: 15px; font-weight: 600; color: #0f172a; }
+    .bus-status-pill {
+      display: inline-block; margin-top: 4px; font-size: 12px; color: #0369a1;
+      background: #e0f2fe; padding: 3px 10px; border-radius: 12px; font-weight: 600;
+    }
+    .bus-status-pill.full { background: #fee2e2; color: #b91c1c; }
+    .chalo-bus-marker {
+      width: 34px; height: 34px; background: #0284c7; border: 3px solid #fff;
+      border-radius: 50%; display: flex; align-items: center; justify-content: center;
+      font-size: 17px; box-shadow: 0 3px 8px rgba(0,0,0,0.35);
+    }
+  </style>
+</head>
+<body>
+  <div id="alertBanner"></div>
+
+  <div id="topBar">
+    <select id="routeSelect" class="pill-select" onchange="selectRoute(this.value)">
+      <option value="Bus #14">🚌 Bus #14 (Vishnupuri → College)</option>
+      <option value="Bus #18">🚌 Bus #18 (Rajwada → College)</option>
+    </select>
+    <div class="right-btns">
+      <button class="rescue-btn" onclick="findNearbyBus()">🚨 Missed Bus</button>
+      <button class="logout-btn" onclick="logout()">Logout</button>
+    </div>
+  </div>
+
+  <div id="map"></div>
+
+  <div id="bottomSheet">
+    <div class="sheet-header">
+      <div>
+        <div class="route-title" id="sheetTitle">Bus #14</div>
+        <div class="route-sub" id="sheetSub">Welcome, Student</div>
+      </div>
+      <div class="reg-badge" id="sheetReg">🚌 MP09FA1402</div>
+    </div>
+
+    <div class="crowd-bar">
+      <span class="crowd-label" id="studentBadge">Seat Status:</span>
+      <div class="crowd-btns">
+        <button class="crowd-btn" onclick="reportCrowd('🟢 Seats Available')">🟢 Seats</button>
+        <button class="crowd-btn" onclick="reportCrowd('🟡 Standing Only')">🟡 Standing</button>
+        <button class="crowd-btn" onclick="reportCrowd('🔴 Bus Full')">🔴 Bus Full</button>
+      </div>
+    </div>
+
+    <div id="rescueBox"></div>
+    <div id="timeline">Loading stops...</div>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="/socket.io/socket.io.js"></script>
+  <script>
+    // Login Verification Check
+    const role = sessionStorage.getItem('campusRole');
+    const user = JSON.parse(sessionStorage.getItem('campusUser') || 'null');
+    if (role !== 'student' || !user) {
+      window.location.href = '/login.html';
+    } else {
+      document.getElementById('studentBadge').innerText = `🎓 ${user.name} (${user.id})`;
+    }
+
+    function logout() {
+      sessionStorage.clear();
+      window.location.href = '/login.html';
+    }
+
+    const socket = io();
+    const map = L.map('map', { zoomControl: false }).setView([22.7196, 75.8750], 12);
+
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+      attribution: '&copy; OpenStreetMap &copy; CARTO'
+    }).addTo(map);
+
+    let allRoutes = {};
+    let currentRoute = "Bus #14";
+    let latestBuses = {};
+    let busMarkers = {};
+    let routeLayer = L.layerGroup().addTo(map);
+
+    const busIcon = L.divIcon({
+      html: '<div class="chalo-bus-marker">🚌</div>',
+      className: '', iconSize: [34, 34], iconAnchor: [17, 17]
+    });
+
+    function reportCrowd(status) {
+      socket.emit('updateCrowd', {
+        busName: currentRoute,
+        status: status,
+        updatedBy: user ? user.name : "Student"
+      });
+    }
+
+    function drawRouteOnMap(busName) {
+      routeLayer.clearLayers();
+      const route = allRoutes[busName];
+      if (!route) return;
+
+      const coords = route.stops.map(s => [s.lat, s.lng]);
+      const line = L.polyline(coords, { color: '#111827', weight: 5, opacity: 0.9 }).addTo(routeLayer);
+      map.fitBounds(line.getBounds(), { padding: [40, 40] });
+
+      route.stops.forEach((stop) => {
+        L.circleMarker([stop.lat, stop.lng], {
+          radius: 6, fillColor: '#ffffff', color: '#111827', weight: 3, fillOpacity: 1
+        }).bindTooltip(stop.name, { direction: 'top' }).addTo(routeLayer);
+      });
+
+      document.getElementById('sheetTitle').innerText = busName;
+      document.getElementById('sheetSub').innerText = route.destination;
+      document.getElementById('sheetReg').innerText = `🚌 ${route.regNo}`;
+      renderTimeline();
+    }
+
+    function renderTimeline() {
+      const route = allRoutes[currentRoute];
+      if (!route) return;
+
+      const activeBus = latestBuses[currentRoute];
+      const currentStopIdx = activeBus ? activeBus.stopIndex : -1;
+      const nearestStopName = "Bhawarkua Square";
+
+      document.getElementById('timeline').innerHTML = route.stops.map((stop, idx) => {
+        const isBusHere = (idx === currentStopIdx);
+        const isNearest = (stop.name === nearestStopName);
+        const isFull = activeBus && activeBus.crowd.includes("Full");
+
+        return `
+          <div class="stop-row">
+            <div class="stop-dot ${isBusHere ? 'bus-here' : (isNearest ? 'nearest' : '')}">
+              ${isBusHere ? '🚌' : ''}
+            </div>
+            <div class="stop-info">
+              ${isNearest ? '<div class="nearest-tag">Nearest bus stop</div><br>' : ''}
+              <div class="stop-name">${stop.name}</div>
+              ${isBusHere ? `<div class="bus-status-pill ${isFull ? 'full' : ''}">Live Here • ${activeBus.crowd} (by ${activeBus.updatedBy})</div>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function selectRoute(busName) {
+      currentRoute = busName;
+      drawRouteOnMap(busName);
+    }
+
+    socket.on('routesData', (routes) => {
+      allRoutes = routes;
+      drawRouteOnMap(currentRoute);
+    });
+
+    socket.on('busLocations', (buses) => {
+      latestBuses = buses;
+      for (let name in buses) {
+        const b = buses[name];
+        const popupHtml = `<b>${b.name}</b> (${b.regNo})<br>Stop: ${b.stop}<br>Status: <b>${b.crowd}</b><br><small>Updated by: ${b.updatedBy}</small>`;
+        if (!busMarkers[name]) {
+          busMarkers[name] = L.marker([b.lat, b.lng], { icon: busIcon, zIndexOffset: 500 })
+            .addTo(map).bindPopup(popupHtml);
+        } else {
+          busMarkers[name].setLatLng([b.lat, b.lng]).setPopupContent(popupHtml);
+        }
+      }
+      renderTimeline();
+    });
+
+    socket.on('adminAlert', (msg) => {
+      const banner = document.getElementById('alertBanner');
+      if (msg) {
+        banner.style.display = 'block';
+        banner.innerText = `📢 TRANSPORT ALERT: ${msg}`;
+      } else {
+        banner.style.display = 'none';
+      }
+    });
+
+    function findNearbyBus() {
+      socket.emit('missedBus', { lat: 22.6926, lng: 75.8676 });
+    }
+
+    socket.on('rescueResult', (list) => {
+      const box = document.getElementById('rescueBox');
+      box.style.display = 'block';
+      if (list.length === 0) {
+        box.innerHTML = "❌ No active college bus found within 5 km.";
+        return;
+      }
+      box.innerHTML = "<b>🚨 Nearby Rescue Buses:</b><br>" + list.map(b =>
+        `• <b>${b.name}</b> at <i>${b.stop}</i> (${b.distance} km) | ETA: ~${b.eta} min | ${b.crowd} | ${b.catchable ? '✅ Catchable' : '⚠️ Skip (Too Close/Full)'}`
+      ).join("<br>");
+    });
+  </script>
+</body>
+</html>

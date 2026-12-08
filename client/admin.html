@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Secure Admin Panel - CampusTrack</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #0f172a; color: #fff; text-align: center; padding: 30px; }
+    .card { background: #1e293b; padding: 24px; border-radius: 12px; max-width: 400px; margin: auto; }
+    input, button { width: 100%; padding: 12px; margin-top: 12px; border-radius: 8px; border: none; font-size: 15px; box-sizing: border-box; }
+    button { background: #f59e0b; color: #111; font-weight: bold; cursor: pointer; }
+    button.clear { background: #475569; color: #fff; }
+    #msg { margin-top: 14px; font-size: 14px; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>🔒 Transport Admin Panel</h2>
+    <input id="pinInput" type="password" placeholder="Enter Secret Admin PIN (9988)" />
+    <input id="alertInput" type="text" value="Bus #14 Breakdown at Navlakha — Bus #18 will cover your stop!" />
+    <button onclick="sendAlert()">🚨 Broadcast Alert</button>
+    <button class="clear" onclick="clearAlert()">❌ Clear Alert</button>
+    <div id="msg"></div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script>
+    const socket = io();
+    function sendAlert() {
+      const pin = document.getElementById('pinInput').value;
+      const message = document.getElementById('alertInput').value;
+      socket.emit('sendAlert', { pin, message });
+    }
+    function clearAlert() {
+      const pin = document.getElementById('pinInput').value;
+      socket.emit('clearAlert', { pin });
+    }
+    socket.on('authError', (err) => {
+      document.getElementById('msg').style.color = '#f87171';
+      document.getElementById('msg').innerText = err;
+    });
+    socket.on('authSuccess', (ok) => {
+      document.getElementById('msg').style.color = '#4ade80';
+      document.getElementById('msg').innerText = ok;
+    });
+  </script>
+</body>
+</html>

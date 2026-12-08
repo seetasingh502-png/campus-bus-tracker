@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Driver GPS Panel - CampusTrack</title>
+  <style>
+    body { font-family: 'Segoe UI', Arial, sans-serif; background: #0f172a; color: #fff; text-align: center; padding: 30px; margin: 0; }
+    .card { background: #1e293b; padding: 24px; border-radius: 14px; max-width: 400px; margin: auto; box-shadow: 0 8px 20px rgba(0,0,0,0.35); }
+    .badge { background: #0f172a; padding: 10px; border-radius: 8px; font-size: 13px; color: #38bdf8; margin-bottom: 14px; }
+    input, select, button { width: 100%; padding: 12px; margin-top: 10px; border-radius: 8px; border: none; font-size: 15px; box-sizing: border-box; }
+    button { background: #22c55e; color: #052e16; font-weight: bold; cursor: pointer; }
+    button.logout { background: #475569; color: #fff; margin-top: 16px; }
+    #statusMsg { margin-top: 14px; font-size: 14px; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>🪪 Verified Driver Panel</h2>
+    <div class="badge" id="driverInfo">Loading Driver...</div>
+
+    <input id="pinInput" type="password" placeholder="Enter Driver Trip PIN (4455)" />
+    <select id="crowdSelect">
+      <option value="🟢 Seats Available">🟢 Seats Available</option>
+      <option value="🟡 Standing Only">🟡 Standing Only</option>
+      <option value="🔴 Bus Full">🔴 Bus Full</option>
+    </select>
+
+    <button onclick="startGPS()">📡 Start Live GPS Broadcast</button>
+    <button class="logout" onclick="logout()">Logout</button>
+    <div id="statusMsg"></div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script>
+    // Driving Licence Verification Check
+    const role = sessionStorage.getItem('campusRole');
+    const driver = JSON.parse(sessionStorage.getItem('campusUser') || 'null');
+    if (role !== 'driver' || !driver) {
+      window.location.href = '/login.html';
+    } else {
+      document.getElementById('driverInfo').innerHTML =
+        `<b>Driver:</b> ${driver.name} | <b>Assigned:</b> ${driver.busNo}<br><b>DL:</b> ${driver.dl}`;
+    }
+
+    const socket = io();
+
+    function startGPS() {
+      const pin = document.getElementById('pinInput').value;
+      const crowd = document.getElementById('crowdSelect').value;
+      const msgBox = document.getElementById('statusMsg');
+
+      if (!navigator.geolocation) {
+        msgBox.style.color = '#f87171';
+        msgBox.innerText = '❌ GPS not supported on this browser.';
+        return;
+      }
+
+      msgBox.style.color = '#38bdf8';
+      msgBox.innerText = '⏳ Fetching live GPS...';
+
+      navigator.geolocation.watchPosition((pos) => {
+        socket.emit('driverLocation', {
+          pin,
+          busName: driver.busNo + " (Live)",
+          driverName: driver.name,
+          lat: pos.coords.latitude,
+          lng: pos.coords.longitude,
+          crowd
+        });
+      }, () => {
+        // Agar laptop mein GPS blocked ho toh Indore demo coordinates bhej dega
+        socket.emit('driverLocation', {
+          pin,
+          busName: driver.busNo + " (Live)",
+          driverName: driver.name,
+          lat: 22.7196,
+          lng: 75.8577,
+          crowd
+        });
+      });
+    }
+
+    socket.on('authError', (err) => {
+      document.getElementById('statusMsg').style.color = '#f87171';
+      document.getElementById('statusMsg').innerText = err;
+    });
+
+    socket.on('authSuccess', (ok) => {
+      document.getElementById('statusMsg').style.color = '#4ade80';
+      document.getElementById('statusMsg').innerText = ok;
+    });
+
+    function logout() {
+      sessionStorage.clear();
+      window.location.href = '/login.html';
+    }
+  </script>
+</body>
+</html>
