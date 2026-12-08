@@ -161,10 +161,10 @@
     const socket = io();
     const map = L.map('map', { zoomControl: false }).setView([22.7196, 75.8750], 12);
 
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-      attribution: '&copy; OpenStreetMap &copy; CARTO'
-    }).addTo(map);
-
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  maxZoom: 19,
+  attribution: '&copy; OpenStreetMap contributors'
+}).addTo(map);
     let allRoutes = {};
     let currentRoute = "Bus #14";
     let latestBuses = {};
