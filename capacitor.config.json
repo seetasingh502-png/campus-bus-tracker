@@ -1,0 +1,9 @@
+{
+  "appId": "com.aitr.campustrack",
+  "appName": "CampusTrack",
+  "webDir": "client",
+  "server": {
+    "url": "https://campusbustrack-indore.onrender.com",
+    "cleartext": true
+  }
+}
