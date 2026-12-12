@@ -100,7 +100,7 @@ let latestAlert = null;
 // Har bus (G30, G93, G6, etc.) ko uske corridor ke stops ke saath map karo
 corridorsData.corridors.forEach((corridor) => {
   corridor.buses.forEach((bus, i) => {
-    const busName = bus.code; // e.g., "G93", "G6"
+    const busName = bus.code;
     routes[busName] = {
       regNo: bus.code,
       driver: bus.driver,
@@ -109,154 +109,10 @@ corridorsData.corridors.forEach((corridor) => {
       destination: corridor.name,
       stops: corridor.stops
     };
-    // Stagger starting stops so buses on the same corridor don't overlap
     busIndex[busName] = i % corridor.stops.length;
     busCrowd[busName] = { status: "🟢 Seats Available", updatedBy: "System" };
   });
 });
 
 function getDistanceKm(lat1, lon1, lat2, lon2) {
-  const R = 6371;
-  const dLat = (lat2 - lat1) * Math.PI / 180;
-  const dLon = (lon2 - lon1) * Math.PI / 180;
-  const a = Math.sin(dLat / 2) ** 2 +
-            Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
-            Math.sin(dLon / 2) ** 2;
-  return R * (2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
-}
-
-// ===== NEARBY BUSES API (Sirf student ke area ki buses return karega) =====
-app.get('/api/nearby-buses', (req, res) => {
-  const userLat = parseFloat(req.query.lat);
-  const userLng = parseFloat(req.query.lng);
-  const maxRadiusKm = parseFloat(req.query.radius) || 3;
-
-  if (isNaN(userLat) || isNaN(userLng)) {
-    return res.json(corridorsData.corridors);
-  }
-
-  const matchedCorridors = corridorsData.corridors.filter(corridor =>
-    corridor.stops.some(stop => getDistanceKm(userLat, userLng, stop.lat, stop.lng) <= maxRadiusKm)
-  );
-
-  res.json(matchedCorridors);
-});
-
-// Har 3 second mein simulated buses move hongi
-setInterval(() => {
-  for (let busName in routes) {
-    // Agar is bus ka live driver GPS chal raha hai, toh simulation skip karo
-    if (liveBuses[busName] && liveBuses[busName].isLiveDriver) continue;
-
-    const route = routes[busName];
-    const idx = busIndex[busName];
-    const point = route.stops[idx];
-    const crowdInfo = busCrowd[busName] || { status: "🟢 Seats Available", updatedBy: "System" };
-
-    liveBuses[busName] = {
-      name: busName,
-      regNo: route.regNo,
-      driver: route.driver,
-      phone: route.phone,
-      lat: point.lat,
-      lng: point.lng,
-      stop: point.name,
-      stopIndex: idx,
-      crowd: crowdInfo.status,
-      updatedBy: crowdInfo.updatedBy,
-      isLiveDriver: false
-    };
-    busIndex[busName] = (idx + 1) % route.stops.length;
-
-    // Room-specific update (scalable for 100+ buses)
-    io.to(busName).emit('singleBusUpdate', liveBuses[busName]);
-  }
-  // Backward-compatible broadcast for existing frontend
-  io.emit('busLocations', liveBuses);
-}, 3000);
-
-io.on('connection', (socket) => {
-  let lastCrowdUpdate = 0;
-  let lastRescueCheck = 0;
-
-  socket.emit('routesData', routes);
-  socket.emit('busLocations', liveBuses);
-  if (latestAlert) socket.emit('adminAlert', latestAlert);
-
-  // 0. Subscribe student ONLY to their relevant bus rooms (e.g. ['G30', 'G93'])
-  socket.on('subscribeBuses', (busCodes = []) => {
-    if (!Array.isArray(busCodes)) return;
-    // Purane bus rooms leave karo
-    socket.rooms.forEach((room) => {
-      if (room !== socket.id) socket.leave(room);
-    });
-    // Naye bus rooms join karo
-    busCodes.forEach((code) => {
-      const cleanCode = sanitize(code);
-      if (routes[cleanCode]) socket.join(cleanCode);
-    });
-  });
-
-  // 1. Live Crowd Update
-  const allowedStatuses = ["🟢 Seats Available", "🟡 Standing Only", "🔴 Bus Full"];
-  socket.on('updateCrowd', ({ busName, status, updatedBy } = {}) => {
-    const now = Date.now();
-    if (now - lastCrowdUpdate < 5000) return;
-    if (!allowedStatuses.includes(status) || !routes[busName]) return;
-
-    lastCrowdUpdate = now;
-    busCrowd[busName] = { status, updatedBy: sanitize(updatedBy) || "Student" };
-    if (liveBuses[busName]) {
-      liveBuses[busName].crowd = status;
-      liveBuses[busName].updatedBy = busCrowd[busName].updatedBy;
-    }
-    io.to(busName).emit('singleBusUpdate', liveBuses[busName]);
-    io.emit('busLocations', liveBuses);
-  });
-
-  // 2. Real Driver GPS (PIN + DL Verified)
-  socket.on('driverLocation', ({ pin, busName, lat, lng, crowd, driverName } = {}) => {
-    if (pin !== DRIVER_PIN) {
-      socket.emit('authError', '❌ Invalid Driver PIN!');
-      return;
-    }
-    if (typeof lat !== 'number' || typeof lng !== 'number' || lat < -90 || lat > 90 || lng < -180 || lng > 180) {
-      return;
-    }
-    const cleanBus = sanitize(busName) || "G93";
-    const status = allowedStatuses.includes(crowd) ? crowd : "🟢 Seats Available";
-
-    busCrowd[cleanBus] = { status, updatedBy: sanitize(driverName) || "Driver" };
-    liveBuses[cleanBus] = {
-      name: cleanBus,
-      regNo: "LIVE-GPS",
-      lat,
-      lng,
-      stop: "Live Driver GPS 📡",
-      stopIndex: -1,
-      crowd: status,
-      updatedBy: sanitize(driverName) || "Driver",
-      isLiveDriver: true
-    };
-    io.to(cleanBus).emit('singleBusUpdate', liveBuses[cleanBus]);
-    io.emit('busLocations', liveBuses);
-    socket.emit('authSuccess', '✅ Live GPS location broadcasted!');
-  });
-
-  // 3. Admin Broadcast Alerts
-  socket.on('sendAlert', ({ pin, message } = {}) => {
-    if (pin !== ADMIN_PIN) {
-      socket.emit('authError', '❌ Invalid Admin PIN! Access Denied.');
-      return;
-    }
-    const cleanMsg = sanitize(message);
-    if (!cleanMsg) return;
-    latestAlert = cleanMsg;
-    io.emit('adminAlert', cleanMsg);
-    socket.emit('authSuccess', '✅ Alert broadcasted securely!');
-  });
-
-  socket.on('clearAlert', ({ pin } = {}) => {
-    if (pin !== ADMIN_PIN) {
-      socket.emit('authError', '❌ Invalid Admin PIN! Access Denied.');
-      return;
+  const R =
