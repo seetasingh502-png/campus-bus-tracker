@@ -1,0 +1,169 @@
+{
+  "corridors": [
+    {
+      "id": "bhawarkua-vishnupuri",
+      "name": "Vishnupuri & Bhawarkua → Acropolis",
+      "buses": [
+        { "code": "G30", "driver": "Shri Dhannalal Makwana", "phone": "9009777457" },
+        { "code": "G82", "driver": "Shri Jitendra Giri", "phone": "8889131347" },
+        { "code": "G83", "driver": "Shri Gopal Das", "phone": "6263036717" },
+        { "code": "G72", "driver": "Shri Bane Singh", "phone": "9294765582" },
+        { "code": "G93", "driver": "Shri Jeevan Thakur", "phone": "9754570028" }
+      ],
+      "stops": [
+        { "name": "Silicon City", "lat": 22.6510, "lng": 75.8260, "shift1": "7:15", "shift2": "9:15" },
+        { "name": "Rajendra Nagar Thana", "lat": 22.6685, "lng": 75.8390, "shift1": "7:17", "shift2": "9:17" },
+        { "name": "Choithram Mandi Chouraha", "lat": 22.6815, "lng": 75.8555, "shift1": "7:21", "shift2": "9:21" },
+        { "name": "Rajiv Gandhi Chouraha", "lat": 22.6852, "lng": 75.8595, "shift1": "7:23", "shift2": "9:23" },
+        { "name": "Vishnupuri Chouraha", "lat": 22.6885, "lng": 75.8620, "shift1": "7:24", "shift2": "9:24" },
+        { "name": "Bhanwarkua Chouraha", "lat": 22.6926, "lng": 75.8676, "shift1": "7:25", "shift2": "9:25" },
+        { "name": "IT Park Chouraha", "lat": 22.6858, "lng": 75.8732, "shift1": "7:27", "shift2": "9:27" },
+        { "name": "Acropolis Institutes", "lat": 22.8205, "lng": 75.9432, "shift1": "8:10", "shift2": "10:10" }
+      ]
+    },
+    {
+      "id": "vijay-nagar-mr10",
+      "name": "MR-10 & Vijay Nagar → Acropolis",
+      "buses": [
+        { "code": "G2", "driver": "Shri Lakhan Thakur", "phone": "9977784697" },
+        { "code": "G21", "driver": "Shri Meharban Makwana", "phone": "9926955625" },
+        { "code": "G7", "driver": "Shri Pankaj Rawat", "phone": "9685821871" },
+        { "code": "G35", "driver": "Shri Dinesh Makwana", "phone": "9753364275" },
+        { "code": "G56", "driver": "Shri Nandkishore Jatwa", "phone": "9977562017" },
+        { "code": "G10", "driver": "Shri Manoj Rawat", "phone": "9039095180" },
+        { "code": "G22", "driver": "Shri Govrav Malvi", "phone": "7909986054" },
+        { "code": "G36", "driver": "Shri Rahul Thakur", "phone": "6265440827" },
+        { "code": "G95", "driver": "Shri Lal Ji Malvi", "phone": "9826061693" }
+      ],
+      "stops": [
+        { "name": "Aurbindo Hospital", "lat": 22.7960, "lng": 75.8475, "shift1": "7:10", "shift2": "9:10" },
+        { "name": "Lavkush Chouraha", "lat": 22.7695, "lng": 75.8535, "shift1": "7:15", "shift2": "9:15" },
+        { "name": "MR 10 Square", "lat": 22.7580, "lng": 75.8690, "shift1": "7:20", "shift2": "9:20" },
+        { "name": "Bapat Chouraha", "lat": 22.7545, "lng": 75.8780, "shift1": "7:25", "shift2": "9:25" },
+        { "name": "Vijay Nagar Thana", "lat": 22.7532, "lng": 75.8937, "shift1": "7:33", "shift2": "9:33" },
+        { "name": "Hotel Redisson", "lat": 22.7495, "lng": 75.9025, "shift1": "7:35", "shift2": "9:35" },
+        { "name": "Omaxe City & Bypass", "lat": 22.7750, "lng": 75.9260, "shift1": "7:55", "shift2": "9:55" },
+        { "name": "Acropolis Institutes", "lat": 22.8205, "lng": 75.9432, "shift1": "8:10", "shift2": "10:10" }
+      ]
+    },
+    {
+      "id": "navlakha-bengali",
+      "name": "Navlakha, Geeta Bhawan & Bengali → Acropolis",
+      "buses": [
+        { "code": "G24", "driver": "Shri Sagar Chiuhan", "phone": "9826463595" },
+        { "code": "G71", "driver": "Shri Jagdish Jatwa", "phone": "9826076397" },
+        { "code": "G54", "driver": "Shri Anil Choudhary", "phone": "9977624088" },
+        { "code": "G80", "driver": "Shri Kailash Choudhari", "phone": "8085873285" }
+      ],
+      "stops": [
+        { "name": "Navlakha Bus Stand", "lat": 22.7010, "lng": 75.8750, "shift1": "7:15", "shift2": "9:15" },
+        { "name": "GPO Chouraha", "lat": 22.7090, "lng": 75.8780, "shift1": "7:18", "shift2": "9:18" },
+        { "name": "M.Y. Chauraha", "lat": 22.7145, "lng": 75.8815, "shift1": "7:22", "shift2": "9:22" },
+        { "name": "Geeta Bhawan Chouraha", "lat": 22.7180, "lng": 75.8840, "shift1": "7:25", "shift2": "9:25" },
+        { "name": "Palasia Chouraha", "lat": 22.7244, "lng": 75.8839, "shift1": "7:30", "shift2": "9:30" },
+        { "name": "Bengali Chouraha", "lat": 22.7215, "lng": 75.9085, "shift1": "7:40", "shift2": "9:40" },
+        { "name": "Kanadiya Bypass", "lat": 22.7260, "lng": 75.9320, "shift1": "7:48", "shift2": "9:48" },
+        { "name": "Acropolis Institutes", "lat": 22.8205, "lng": 75.9432, "shift1": "8:10", "shift2": "10:10" }
+      ]
+    },
+    {
+      "id": "lig-patnipura-rasoma",
+      "name": "Patnipura, LIG & Rasoma → Acropolis",
+      "buses": [
+        { "code": "G1", "driver": "Shri Ravindra Choudhari", "phone": "9826061693" },
+        { "code": "G20", "driver": "Shri Rohit Makwana", "phone": "9522352707" },
+        { "code": "G69", "driver": "Shri Tej Singh", "phone": "7869456936" },
+        { "code": "G26", "driver": "Shri Arjun Malvi", "phone": "9755083867" }
+      ],
+      "stops": [
+        { "name": "Bhamori Plaza", "lat": 22.7420, "lng": 75.8830, "shift1": "7:25", "shift2": "9:25" },
+        { "name": "Patnipura", "lat": 22.7350, "lng": 75.8815, "shift1": "7:30", "shift2": "9:30" },
+        { "name": "LIG Square", "lat": 22.7335, "lng": 75.8895, "shift1": "7:35", "shift2": "9:35" },
+        { "name": "Rasoma Chouraha", "lat": 22.7445, "lng": 75.8935, "shift1": "7:40", "shift2": "9:40" },
+        { "name": "Vijay Nagar", "lat": 22.7532, "lng": 75.8937, "shift1": "7:42", "shift2": "9:42" },
+        { "name": "Hotel Redison Chouraha", "lat": 22.7495, "lng": 75.9025, "shift1": "7:45", "shift2": "9:45" },
+        { "name": "Acropolis Institutes", "lat": 22.8205, "lng": 75.9432, "shift1": "8:10", "shift2": "10:10" }
+      ]
+    },
+    {
+      "id": "palsikar-sapna-sangeeta",
+      "name": "Palsikar, Tower & Sapna Sangeeta → Acropolis",
+      "buses": [
+        { "code": "G33", "driver": "Shri Ramchandra Baloniya", "phone": "9827516766" },
+        { "code": "G46", "driver": "Shri Arsad Ali", "phone": "9039345217" }
+      ],
+      "stops": [
+        { "name": "Palsikar Chouraha", "lat": 22.7070, "lng": 75.8605, "shift1": "7:20", "shift2": "9:20" },
+        { "name": "Tower Chouraha", "lat": 22.6960, "lng": 75.8655, "shift1": "7:25", "shift2": "9:25" },
+        { "name": "Sapna Sangeeta", "lat": 22.7005, "lng": 75.8700, "shift1": "7:26", "shift2": "9:26" },
+        { "name": "Agrasen Chouraha", "lat": 22.7025, "lng": 75.8730, "shift1": "7:28", "shift2": "9:28" },
+        { "name": "Piplihana Chouraha", "lat": 22.7070, "lng": 75.9055, "shift1": "7:40", "shift2": "9:40" },
+        { "name": "Acropolis Institutes", "lat": 22.8205, "lng": 75.9432, "shift1": "8:10", "shift2": "10:10" }
+      ]
+    },
+    {
+      "id": "rau-silicon-pithampur",
+      "name": "Rau & Silicon City → Acropolis",
+      "buses": [
+        { "code": "G6", "driver": "Shri Rajendra Rajput", "phone": "9165959942" },
+        { "code": "G8", "driver": "Shri Rohit Solanki", "phone": "9144912556" },
+        { "code": "G51", "driver": "Shri Pravin Yadav", "phone": "9009491009" },
+        { "code": "G75", "driver": "Shri Vinod Malakar", "phone": "7470899143" },
+        { "code": "G76", "driver": "Shri Rahul Chiuhan", "phone": "9329128043" }
+      ],
+      "stops": [
+        { "name": "Kishanganj Naka", "lat": 22.5830, "lng": 75.7780, "shift1": "6:50", "shift2": "8:50" },
+        { "name": "Rau", "lat": 22.6335, "lng": 75.8110, "shift1": "7:00", "shift2": "9:00" },
+        { "name": "Silicon City", "lat": 22.6510, "lng": 75.8260, "shift1": "7:05", "shift2": "9:05" },
+        { "name": "Tejaji Nagar", "lat": 22.6530, "lng": 75.8870, "shift1": "7:25", "shift2": "9:25" },
+        { "name": "Acropolis Institutes", "lat": 22.8205, "lng": 75.9432, "shift1": "8:10", "shift2": "10:10" }
+      ]
+    }
+  ]
+}
+```[span_1](start_span)[span_1](end_span)
+
+---
+
+### 2. Filter Only Nearby / Relevant Buses (Server Logic)
+Add this helper to your `server/index.js` (or `server.js`) so when a student sends their GPS `(lat, lng)`, the server returns **only the buses passing through their nearest stop** and subscribes them to **only those Socket.io rooms**:
+
+```javascript
+const routesData = require('./routes.json');
+
+// Haversine distance in km
+function getDistanceKm(lat1, lon1, lat2, lon2) {
+  const R = 6371;
+  const dLat = (lat2 - lat1) * Math.PI / 180;
+  const dLon = (lon2 - lon1) * Math.PI / 180;
+  const a = Math.sin(dLat / 2) ** 2 +
+            Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+            Math.sin(dLon / 2) ** 2;
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+// API: GET /api/nearby-buses?lat=22.69&lng=75.86
+app.get('/api/nearby-buses', (req, res) => {
+  const userLat = parseFloat(req.query.lat);
+  const userLng = parseFloat(req.query.lng);
+  const maxRadiusKm = 3; // Only show corridors with a stop within 3 km
+
+  const matchedCorridors = routesData.corridors.filter(corridor =>
+    corridor.stops.some(stop => getDistanceKm(userLat, userLng, stop.lat, stop.lng) <= maxRadiusKm)
+  );
+
+  res.json(matchedCorridors);
+});
+
+// Socket.io: Subscribe student ONLY to their relevant buses
+io.on('connection', (socket) => {
+  socket.on('subscribeBuses', (busCodes) => {
+    // Leave old rooms first, then join only the requested bus codes (e.g., ['G30', 'G93'])
+    busCodes.forEach(code => socket.join(code));
+  });
+
+  // When a driver sends GPS for busCode (e.g., 'G93'), emit ONLY to that room
+  socket.on('driverLocation', ({ busCode, lat, lng }) => {
+    io.to(busCode).emit('busLocationUpdate', { busCode, lat, lng });
+  });
+});
