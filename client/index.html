@@ -299,13 +299,28 @@
       });
     }
 
-    function drawRouteOnMap(busName) {
+    async function drawRouteOnMap(busName) {
       routeLayer.clearLayers();
       const route = allRoutes[busName];
       if (!route) return;
 
       const coords = route.stops.map(s => [s.lat, s.lng]);
-      const line = L.polyline(coords, { color: '#111827', weight: 5, opacity: 0.9 }).addTo(routeLayer);
+      const osrmCoords = route.stops.map(s => `${s.lng},${s.lat}`).join(';');
+
+      let line;
+      try {
+        const res = await fetch(`https://router.project-osrm.org/route/v1/driving/${osrmCoords}?overview=full&geometries=geojson`);
+        const data = await res.json();
+        if (data.routes && data.routes[0]) {
+          const roadCoords = data.routes[0].geometry.coordinates.map(c => [c[1], c[0]]);
+          line = L.polyline(roadCoords, { color: '#0284c7', weight: 5, opacity: 0.9 }).addTo(routeLayer);
+        } else {
+          line = L.polyline(coords, { color: '#111827', weight: 5, opacity: 0.85 }).addTo(routeLayer);
+        }
+      } catch (e) {
+        line = L.polyline(coords, { color: '#111827', weight: 5, opacity: 0.85 }).addTo(routeLayer);
+      }
+
       map.fitBounds(line.getBounds(), { padding: [35, 35] });
 
       route.stops.forEach((stop) => {
@@ -384,7 +399,18 @@
       drawRouteOnMap(busName);
       refreshMarkers();
     }
-
+function smoothMove(marker, newLatLng, duration = 1000) {
+      const start = marker.getLatLng();
+      const startTime = performance.now();
+      function animate(now) {
+        const t = Math.min((now - startTime) / duration, 1);
+        const lat = start.lat + (newLatLng[0] - start.lat) * t;
+        const lng = start.lng + (newLatLng[1] - start.lng) * t;
+        marker.setLatLng([lat, lng]);
+        if (t < 1) requestAnimationFrame(animate);
+      }
+      requestAnimationFrame(animate);
+    }
     function refreshMarkers() {
       // Selected bus ke alawa baaki sabke icons map se hatao
       for (let name in busMarkers) {
@@ -410,7 +436,8 @@
         busMarkers[currentRoute] = L.marker([b.lat, b.lng], { icon: labeledBusIcon, zIndexOffset: 600 })
           .addTo(map).bindPopup(popupHtml);
       } else {
-        busMarkers[currentRoute].setLatLng([b.lat, b.lng]).setIcon(labeledBusIcon).setPopupContent(popupHtml);
+        smoothMove(busMarkers[currentRoute], [b.lat, b.lng]);
+        busMarkers[currentRoute].setIcon(labeledBusIcon).setPopupContent(popupHtml);
       }
     }
 
