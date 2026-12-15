@@ -386,24 +386,32 @@
     }
 
     function refreshMarkers() {
+      // Selected bus ke alawa baaki sabke icons map se hatao
       for (let name in busMarkers) {
-        if (!visibleBusCodes.includes(name)) {
+        if (name !== currentRoute) {
           map.removeLayer(busMarkers[name]);
           delete busMarkers[name];
         }
       }
-      visibleBusCodes.forEach(name => {
-        const b = latestBuses[name];
-        if (!b) return;
-        const popupHtml = `<b>Bus ${b.name}</b><br>Stop: ${b.stop}<br>Status: <b>${b.crowd}</b><br><small>Driver: ${b.driver || b.updatedBy}</small>`;
-        if (!busMarkers[name]) {
-          busMarkers[name] = L.marker([b.lat, b.lng], { icon: busIcon, zIndexOffset: name === currentRoute ? 600 : 400 })
-            .addTo(map).bindPopup(popupHtml);
-        } else {
-          busMarkers[name].setLatLng([b.lat, b.lng]).setPopupContent(popupHtml);
-          busMarkers[name].setZIndexOffset(name === currentRoute ? 600 : 400);
-        }
+
+      // Sirf selected bus (e.g. G6) ka hi live icon + number badge dikhao
+      const b = latestBuses[currentRoute];
+      if (!b) return;
+
+      const labeledBusIcon = L.divIcon({
+        html: `<div style="background:#0284c7;color:#fff;border:2px solid #fff;border-radius:16px;padding:3px 8px;font-weight:700;font-size:12px;white-space:nowrap;box-shadow:0 3px 8px rgba(0,0,0,0.35);display:inline-flex;align-items:center;gap:4px;">🚌 ${b.name}</div>`,
+        className: '',
+        iconSize: [68, 28],
+        iconAnchor: [34, 14]
       });
+
+      const popupHtml = `<b>Bus ${b.name}</b><br>Stop: ${b.stop}<br>Status: <b>${b.crowd}</b><br><small>Driver: ${b.driver || b.updatedBy}</small>`;
+      if (!busMarkers[currentRoute]) {
+        busMarkers[currentRoute] = L.marker([b.lat, b.lng], { icon: labeledBusIcon, zIndexOffset: 600 })
+          .addTo(map).bindPopup(popupHtml);
+      } else {
+        busMarkers[currentRoute].setLatLng([b.lat, b.lng]).setIcon(labeledBusIcon).setPopupContent(popupHtml);
+      }
     }
 
     socket.on('routesData', (routes) => {
