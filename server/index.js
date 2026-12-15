@@ -83,7 +83,7 @@ app.post('/api/login', (req, res) => {
 });
 
 // ===== LOAD INDORE COLLEGE BUS ROUTES FROM routes.json =====
-const routesFilePath = path.join(__dirname, 'routes.json');
+const routesFilePath = fs.existsSync(path.join(__dirname, 'routes.json')) ? path.join(__dirname, 'routes.json') : path.join(__dirname, '../routes.json');
 let corridorsData = { corridors: [] };
 try {
   corridorsData = JSON.parse(fs.readFileSync(routesFilePath, 'utf8'));
