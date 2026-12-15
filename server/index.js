@@ -144,7 +144,7 @@ app.get('/api/nearby-buses', (req, res) => {
 // Har 3 second mein simulated buses move hongi
 setInterval(() => {
   for (let busName in routes) {
-    if (liveBuses[busName] && liveBuses[busName].isLiveDriver) continue;
+    if (liveBuses[busName] && liveBuses[busName].isLiveDriver && (Date.now() - (liveBuses[busName].lastLiveUpdate || 0) < 60000)) continue;
 
     const route = routes[busName];
     const idx = busIndex[busName];
@@ -228,6 +228,7 @@ io.on('connection', (socket) => {
       lng,
       stop: "Live Driver GPS 📡",
       stopIndex: -1,
+      lastliveupdate: Date.now(),
       crowd: status,
       updatedBy: sanitize(driverName) || "Driver",
       isLiveDriver: true

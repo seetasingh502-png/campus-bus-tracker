@@ -62,7 +62,7 @@
       navigator.geolocation.watchPosition((pos) => {
         socket.emit('driverLocation', {
           pin,
-          busName: driver.busNo + " (Live)",
+          busName: driver.busNo,
           driverName: driver.name,
           lat: pos.coords.latitude,
           lng: pos.coords.longitude,
